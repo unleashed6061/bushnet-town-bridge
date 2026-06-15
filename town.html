@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Town Command • BushNet</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin:0; padding:20px; }
+    h1 { color: #00d4aa; }
+    #messages { height: 70vh; overflow-y: auto; background: #1e2937; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+    .msg { margin: 10px 0; padding: 12px; border-radius: 8px; background: #334155; }
+    .field { border-left: 5px solid #00d4aa; }
+    .town { border-left: 5px solid #f59e0b; }
+    input { width: 100%; padding: 14px; margin: 10px 0; border-radius: 6px; border: none; font-size: 1em; }
+    button { padding: 14px 24px; background: #00d4aa; color: black; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>🌍 Town Command Center - BushNet Bridge</h1>
+  <p id="status">Connecting...</p>
+  <div id="messages"></div>
+  
+  <input type="text" id="input" placeholder="Type message to field team..." onkeypress="if(event.key === 'Enter') sendMessage()">
+  <button onclick="sendMessage()">Send to Field</button>
+
+  <script>
+    const socket = io("https://YOUR-RAILWAY-URL.up.railway.app");  // ← We will change this later
+
+    socket.on('connect', () => document.getElementById('status').innerHTML = '✅ Connected');
+    
+    socket.on('fieldMessage', (msg) => {
+      const div = document.createElement('div');
+      div.className = `msg ${msg.type === 'town' ? 'town' : 'field'}`;
+      div.innerHTML = `<strong>${msg.name || 'Field'}</strong> [${msg.time||''}]: ${msg.text}`;
+      document.getElementById('messages').appendChild(div);
+      div.scrollIntoView();
+    });
+
+    function sendMessage() {
+      const text = document.getElementById('input').value.trim();
+      if (!text) return;
+      socket.emit('townMessage', { from: "Town Command", text: text });
+      document.getElementById('input').value = '';
+    }
+  </script>
+</body>
+</html>

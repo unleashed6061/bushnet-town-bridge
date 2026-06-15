@@ -1,0 +1,14 @@
+{
+  "name": "bushnet-town-bridge",
+  "version": "1.0.0",
+  "description": "BushNet → Town Communication Bridge",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "cors": "^2.8.5"
+  }
+}
