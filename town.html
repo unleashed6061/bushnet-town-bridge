@@ -19,10 +19,16 @@
       --muted:   #64748b;
     }
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    html, body { height:100%; }
+    html, body {
+      height: 100%;
+      height: -webkit-fill-available;
+    }
     body {
       font-family: Arial, sans-serif; background: var(--bg); color: var(--text);
-      display:flex; flex-direction:column; min-height:100vh; overflow:hidden;
+      display:flex; flex-direction:column;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow:hidden;
     }
     #header {
       background: var(--panel); padding:12px 16px;
@@ -154,6 +160,22 @@
 let socket, myName = '';
 let activeTab = 'public';
 let dms = {};
+
+function setVH() {
+  document.documentElement.style.setProperty('--vh', window.innerHeight * 0.01 + 'px');
+}
+setVH();
+window.addEventListener('resize', setVH);
+window.addEventListener('orientationchange', setVH);
+
+window.addEventListener('load', () => {
+  const inp = document.getElementById('msg-input');
+  if (inp) {
+    inp.addEventListener('focus', () => {
+      setTimeout(() => inp.scrollIntoView({ block: 'center' }), 300);
+    });
+  }
+});
 
 function now() {
   const d = new Date();
