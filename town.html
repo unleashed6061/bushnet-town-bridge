@@ -3,131 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Town Command • BushNet</title>
+  <title>Town Command - BushNet</title>
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <style>
-    :root {
-      --bg:      #1a1a2e;
-      --panel:   #16213e;
-      --dark:    #0d0d1a;
-      --border:  #2a2a3e;
-      --green:   #00d4aa;
-      --amber:   #f0a500;
-      --gold:    #f59e0b;
-      --text:    #eeeeee;
-      --muted:   #555555;
-    }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      font-family: Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    #setup, #chat { flex: 1; display: flex; flex-direction: column; }
-    #setup { align-items: center; justify-content: center; padding: 20px; gap: 15px; }
-    #chat { display: none; }
-
-    h1 { color: var(--green); text-align: center; margin-bottom: 8px; }
-    p { color: var(--muted); text-align: center; margin-bottom: 20px; }
-
-    input { 
-      padding: 14px; width: 100%; max-width: 320px;
-      border-radius: 8px; border: 1px solid var(--border);
-      background: var(--panel); color: var(--text); font-size: 1em;
-    }
-    button { 
-      padding: 14px; background: var(--green); color: var(--bg);
-      border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
-      width: 100%; max-width: 320px;
-    }
-
-    #header { background: var(--panel); padding: 12px; text-align: center; border-bottom: 1px solid var(--border); }
-    #status { text-align: center; padding: 8px; background: var(--dark); margin: 8px; border-radius: 8px; }
-    #messages { 
-      flex: 1; overflow-y: auto; background: var(--panel); 
-      padding: 15px; margin: 8px; border-radius: 8px; 
-    }
-    .msg { 
-      margin: 12px 0; padding: 10px 12px; border-radius: 8px; 
-      background: #1e293b; max-width: 85%;
-    }
-    .field { border-left: 4px solid var(--green); }
-    .town  { border-left: 4px solid var(--amber); }
-    .system { font-style: italic; color: var(--muted); text-align: center; }
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin:0; padding:20px; }
+    h1 { color: #00d4aa; }
+    #messages { height: 70vh; overflow-y: auto; background: #1e2937; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+    .msg { margin: 10px 0; padding: 12px; border-radius: 8px; background: #334155; }
+    .field { border-left: 5px solid #00d4aa; }
+    .town { border-left: 5px solid #f59e0b; }
+    input { width: 100%; padding: 14px; margin: 10px 0; border-radius: 6px; border: none; font-size: 1em; box-sizing: border-box; }
+    button { padding: 14px 24px; background: #00d4aa; color: black; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
+  <h1>Town Command Center - BushNet Bridge</h1>
+  <p id="status">Connecting...</p>
+  <div id="messages"></div>
 
-  <!-- SETUP SCREEN -->
-  <div id="setup">
-    <h1>Town Command</h1>
-    <p>Enter your name to join the Bridge</p>
-    <input type="text" id="town-name" placeholder="Command Center / Officer 1 / etc" maxlength="25">
-    <button onclick="joinTown()">Join BushNet Bridge</button>
-  </div>
-
-  <!-- CHAT SCREEN -->
-  <div id="chat">
-    <div id="header">
-      <h1>Town Command Center</h1>
-      <div id="status">Connecting...</div>
-    </div>
-    <div id="messages"></div>
-    
-    <input type="text" id="msg-input" placeholder="Type message to field team..." onkeypress="if(event.key === 'Enter') sendMessage()">
-    <button onclick="sendMessage()">Send to Field</button>
-  </div>
+  <input type="text" id="input" placeholder="Type message to field team..." onkeypress="if(event.key === 'Enter') sendMessage()">
+  <button onclick="sendMessage()">Send to Field</button>
 
   <script>
-    let myTownName = "";
     const socket = io("https://bushnet-town-bridge-production.up.railway.app");
 
-    function joinTown() {
-      myTownName = document.getElementById('town-name').value.trim();
-      if (!myTownName) {
-        alert("Please enter your name");
-        return;
-      }
-      document.getElementById('setup').style.display = 'none';
-      document.getElementById('chat').style.display = 'flex';
-      document.getElementById('status').innerHTML = `✅ ${myTownName} Connected`;
-    }
-
-    socket.on('connect', () => {
-      console.log("Bridge Connected");
-    });
+    socket.on('connect', () => document.getElementById('status').innerHTML = 'Connected');
 
     socket.on('fieldMessage', (msg) => {
       const div = document.createElement('div');
-      const isTown = msg.type === 'town';
-      div.className = `msg ${isTown ? 'town' : 'field'}`;
-      
-      const time = msg.time || new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-      div.innerHTML = `<strong>${msg.name || 'Field'}</strong> [${time}]<br>${msg.text}`;
-      
+      div.className = `msg ${msg.type === 'town' ? 'town' : 'field'}`;
+      div.innerHTML = `<strong>${msg.name || 'Field'}</strong> [${msg.time||''}]: ${msg.text}`;
       document.getElementById('messages').appendChild(div);
-      div.scrollIntoView({ behavior: "smooth" });
+      div.scrollIntoView();
     });
 
     function sendMessage() {
-      const input = document.getElementById('msg-input');
-      const text = input.value.trim();
-      if (!text || !myTownName) return;
-
-      socket.emit('townMessage', { 
-        from: myTownName, 
-        text: text 
-      });
-      input.value = '';
+      const text = document.getElementById('input').value.trim();
+      if (!text) return;
+      socket.emit('townMessage', { from: "Town Command", text: text });
+      document.getElementById('input').value = '';
     }
-
-    // Welcome message
-    window.onload = () => {
-      // Will show after joining
-    };
   </script>
 </body>
 </html>

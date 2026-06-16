@@ -1,7 +1,7 @@
 {
   "name": "bushnet-town-bridge",
   "version": "1.0.0",
-  "description": "BushNet → Town Communication Bridge",
+  "description": "BushNet -> Town Communication Bridge",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
