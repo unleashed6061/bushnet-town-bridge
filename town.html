@@ -31,13 +31,13 @@
       overflow:hidden;
     }
     #header {
-      background: var(--panel); padding:12px 16px;
+      background: var(--panel); padding:8px 14px;
       display:flex; justify-content:space-between; align-items:center;
       border-bottom:1px solid var(--border); flex-shrink:0;
     }
-    #header h1 { color: var(--green); font-size:1.1em; }
-    #header p { font-size:0.7em; color: var(--muted); }
-    #badge { background: var(--town); color:white; padding:4px 10px; border-radius:14px; font-size:0.75em; font-weight:bold; }
+    #header h1 { color: var(--green); font-size:1em; }
+    #header p { font-size:0.65em; color: var(--muted); }
+    #badge { background: var(--town); color:white; padding:3px 9px; border-radius:14px; font-size:0.72em; font-weight:bold; }
 
     #setup {
       flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -66,9 +66,9 @@
     }
     #tabs::-webkit-scrollbar { display:none; }
     .tab {
-      padding:9px 13px; font-size:0.8em; cursor:pointer; white-space:nowrap;
+      padding:7px 12px; font-size:0.78em; cursor:pointer; white-space:nowrap;
       color:var(--muted); border-bottom:2px solid transparent;
-      display:flex; align-items:center; gap:5px; min-height:38px;
+      display:flex; align-items:center; gap:5px; min-height:34px;
     }
     .tab.active { color:var(--town); border-bottom-color:var(--town); }
     .tab .tc { color:#444; padding:2px 4px; }
@@ -76,8 +76,8 @@
     .tab .unread { background:var(--red); color:white; border-radius:10px; padding:1px 5px; font-size:0.7em; }
 
     #users-bar {
-      background:#0a0f1c; padding:6px 10px; display:flex; gap:6px;
-      overflow-x:auto; flex-shrink:0; align-items:center; min-height:36px;
+      background:#0a0f1c; padding:5px 10px; display:flex; gap:6px;
+      overflow-x:auto; flex-shrink:0; align-items:center; min-height:32px;
       border-bottom:1px solid var(--bg); scrollbar-width:none;
     }
     #users-bar::-webkit-scrollbar { display:none; }
@@ -113,7 +113,11 @@
     .msg.pm .bubble { border-left:3px solid var(--town); }
     .msg.me.pm .bubble { border-left:none; border-right:3px solid var(--town); }
 
-    #input-area { background:var(--panel); padding:8px 10px; flex-shrink:0; display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); }
+    #input-area {
+      background:var(--panel); padding:8px 10px; flex-shrink:0;
+      display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border);
+      position: sticky; bottom: 0; z-index: 10;
+    }
     #chat-ctx { font-size:0.7em; color:var(--muted); text-align:center; }
     #input-row { display:flex; gap:6px; }
     #msg-input { flex:1; padding:11px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.95em; outline:none; min-height:44px; }
@@ -148,11 +152,11 @@
     <div class="view active" id="view-public"></div>
   </div>
   <div id="input-area">
-    <div id="chat-ctx">Public Chat - everyone sees this</div>
     <div id="input-row">
       <input type="text" id="msg-input" placeholder="Message everyone..." onkeypress="if(event.key==='Enter') sendMsg()" autocomplete="off">
       <button id="send-btn" onclick="sendMsg()">Send</button>
     </div>
+    <div id="chat-ctx">Public Chat - everyone sees this</div>
   </div>
 </div>
 
